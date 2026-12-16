@@ -40,15 +40,23 @@ function closeDrawer() {
 
 function openLightbox(src, title, meta) {
   const modal = document.getElementById('lightboxModal');
-  document.getElementById('lightboxImg').src = src;
-  document.getElementById('lightboxImg').alt = title;
-  document.getElementById('lightboxTitle').textContent = title;
-  document.getElementById('lightboxMeta').textContent = meta;
+  const img = document.getElementById('lightboxImg');
+  const titleEl = document.getElementById('lightboxTitle');
+  const metaEl = document.getElementById('lightboxMeta');
+
+  if (!modal || !img) return;
+
+  img.src = src;
+  img.alt = title || 'Portfolio preview';
+  if (titleEl) titleEl.textContent = title || '';
+  if (metaEl) metaEl.textContent = meta || '';
+
   modal.classList.remove('hidden');
   modal.classList.add('flex');
 }
 function closeLightbox() {
   const modal = document.getElementById('lightboxModal');
+  if (!modal) return;
   modal.classList.add('hidden');
   modal.classList.remove('flex');
 }
