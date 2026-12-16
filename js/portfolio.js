@@ -46,7 +46,7 @@ function openLightbox(src, title, meta) {
 
   if (!modal || !img) return;
 
-  img.src = src;
+  img.src = src || '';
   img.alt = title || 'Portfolio preview';
   if (titleEl) titleEl.textContent = title || '';
   if (metaEl) metaEl.textContent = meta || '';
@@ -54,12 +54,24 @@ function openLightbox(src, title, meta) {
   modal.classList.remove('hidden');
   modal.classList.add('flex');
 }
+
 function closeLightbox() {
   const modal = document.getElementById('lightboxModal');
   if (!modal) return;
   modal.classList.add('hidden');
   modal.classList.remove('flex');
 }
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('.lightbox-trigger');
+  if (!trigger) return;
+  openLightbox(
+    trigger.getAttribute('data-src'),
+    trigger.getAttribute('data-title'),
+    trigger.getAttribute('data-meta')
+  );
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
 });
