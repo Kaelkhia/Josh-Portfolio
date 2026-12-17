@@ -74,87 +74,51 @@
       box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
     }
 
-    /* Interactive Pull-Chain Lamp Cord */
-    .lamp-cord-wrapper {
-      position: fixed;
-      top: 0;
-      right: 22px;
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
+    /* Light Switch Toggle */
+    .light-switch {
+      display: inline-flex;
       align-items: center;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      cursor: grab;
-      padding: 0 10px 14px;
-    }
-    .lamp-cord-wrapper:active {
-      cursor: grabbing;
-    }
-    .lamp-cord-line {
-      width: 2.5px;
-      height: 54px;
-      background: repeating-linear-gradient(
-        to bottom,
-        #94a3b8 0px,
-        #94a3b8 3px,
-        #475569 3px,
-        #475569 5px
-      );
-      border-radius: 999px;
-      transition: height 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
-    }
-    .lamp-cord-bead {
-      width: 16px;
-      height: 22px;
-      border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
-      background: linear-gradient(145deg, #fbbf24, #d97706);
-      border: 1.5px solid #b45309;
-      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.65);
-      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
-    }
-    .lamp-cord-wrapper:hover .lamp-cord-bead {
-      transform: scale(1.1);
-    }
-    .lamp-cord-tip {
-      margin-top: 6px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
+      gap: 0.45rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.5rem;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      pointer-events: none;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .lamp-cord-wrapper:hover .lamp-cord-tip,
-    .lamp-cord-wrapper.is-pulling .lamp-cord-tip {
-      opacity: 1;
-      transform: translateY(0);
+    .light-switch:hover {
+      border-color: #3b82f6;
+      color: #2563eb;
     }
-    html.dark .lamp-cord-bead {
-      background: linear-gradient(145deg, #60a5fa, #2563eb);
-      border-color: #1d4ed8;
-      box-shadow: 0 0 14px rgba(96, 165, 250, 0.75), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+    .switch-track {
+      position: relative;
+      width: 28px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #f59e0b;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
     }
-    html.dark .lamp-cord-line {
-      background: repeating-linear-gradient(
-        to bottom,
-        #64748b 0px,
-        #64748b 3px,
-        #1e293b 3px,
-        #1e293b 5px
-      );
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     }
-    html.dark .lamp-cord-tip {
-      background: rgba(248, 250, 252, 0.92);
-      color: #0f172a;
+    html.dark .switch-track {
+      background-color: #2563eb;
+    }
+    html.dark .switch-thumb {
+      transform: translateX(12px);
     }
 
     /* Dark Mode Overrides ("Lights: OFF") */
@@ -170,6 +134,15 @@
     html.dark .glass-nav {
       background: rgba(11, 17, 32, 0.88);
       border-color: rgba(51, 65, 85, 0.8);
+    }
+    html.dark .light-switch {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html.dark .light-switch:hover {
+      border-color: #60a5fa;
+      color: #93c5fd;
     }
     html.dark #specToggleBtn,
     html.dark #drawerOpenBtn {
@@ -265,19 +238,6 @@
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 
-  <div
-    id="lampCord"
-    class="lamp-cord-wrapper"
-    role="switch"
-    aria-checked="false"
-    aria-label="Pull the cord to toggle lights on or off"
-    title="Tug down to turn lights off/on"
-  >
-    <div id="lampCordLine" class="lamp-cord-line"></div>
-    <div class="lamp-cord-bead"></div>
-    <span id="lampCordTip" class="lamp-cord-tip">PULL • OFF</span>
-  </div>
-
   <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3 shrink-0 group">
@@ -303,6 +263,20 @@
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          id="lightSwitchBtn"
+          type="button"
+          onclick="toggleTheme()"
+          class="light-switch whitespace-nowrap"
+          aria-label="Toggle lights on or off"
+          title="Flip the room lights"
+        >
+          <span class="switch-track">
+            <span class="switch-thumb"></span>
+          </span>
+          <span id="lightSwitchLabel">Lights: ON</span>
+        </button>
+
         <button
           id="specToggleBtn"
           type="button"
