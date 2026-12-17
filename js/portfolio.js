@@ -1,68 +1,102 @@
+const filterButtons = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.portfolio-card');
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const filter = btn.getAttribute('data-filter');
+    filterButtons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    cards.forEach((card) => {
+      const cat = card.getAttribute('data-category');
+      if (filter === 'all' || cat === filter) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+});
+
+let specEnabled = false;
+function toggleSpecMode() {
+  specEnabled = !specEnabled;
+  document.body.classList.toggle('spec-mode', specEnabled);
+  const dot = document.getElementById('specDot');
+  if (dot) {
+    dot.classList.toggle('bg-blue-600', specEnabled);
+    dot.classList.toggle('bg-teal-500', !specEnabled);
+  }
+}
+
+function applyTheme(isDark) {
+  document.documentElement.classList.toggle('dark', isDark);
+  const label = document.getElementById('lightSwitchLabel');
+  if (label) {
+    label.textContent = isDark ? 'Lights: OFF' : 'Lights: ON';
+  }
+}
+
+function toggleTheme() {
+  const nextIsDark = !document.documentElement.classList.contains('dark');
+  applyTheme(nextIsDark);
+  try {
+    localStorage.setItem('lightsOff', nextIsDark ? '1' : '0');
+  } catch (_) {}
+}
+
 (() => {
   try {
-    if (localStorage.getItem('lightsOff') === '1') {
+    const saved = localStorage.getItem('lightsOff');
+    if (saved === '1') {
       applyTheme(true);
     }
   } catch (_) {}
-
-  const cord = document.getElementById('lampCord');
-  const line = document.getElementById('lampCordLine');
-  if (!cord || !line) return;
-
-  const BASE_HEIGHT = 54;
-  const MAX_STRETCH = 75;
-  const TRIGGER_PULL = 20;
-
-  let dragging = false;
-  let movedEnough = false;
-  let startY = 0;
-  let pulledDistance = 0;
-
-  function snapAndToggle() {
-    line.style.transition = 'height 0.14s ease-out';
-    line.style.height = `${BASE_HEIGHT + 28}px`;
-    setTimeout(() => {
-      toggleTheme();
-      line.style.transition = 'height 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
-      line.style.height = `${BASE_HEIGHT}px`;
-    }, 110);
-  }
-
-  cord.addEventListener('pointerdown', (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    dragging = true;
-    movedEnough = false;
-    startY = e.clientY;
-    pulledDistance = 0;
-    cord.classList.add('is-pulling');
-    line.style.transition = 'none';
-  });
-
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const deltaY = e.clientY - startY;
-    if (Math.abs(deltaY) > 6) movedEnough = true;
-    pulledDistance = Math.max(0, Math.min(MAX_STRETCH, deltaY));
-    line.style.height = `${BASE_HEIGHT + pulledDistance}px`;
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!dragging) return;
-    dragging = false;
-    cord.classList.remove('is-pulling');
-    line.style.transition = 'height 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
-
-    if (pulledDistance >= TRIGGER_PULL) {
-      toggleTheme();
-    }
-    line.style.height = `${BASE_HEIGHT}px`;
-  });
-
-  cord.addEventListener('click', () => {
-    if (movedEnough) {
-      movedEnough = false;
-      return;
-    }
-    snapAndToggle();
-  });
 })();
+
+function openDrawer() {
+  document.getElementById('navDrawerBackdrop').classList.remove('hidden');
+  document.getElementById('navDrawer').classList.remove('translate-x-full');
+}
+function closeDrawer() {
+  document.getElementById('navDrawerBackdrop').classList.add('hidden');
+  document.getElementById('navDrawer').classList.add('translate-x-full');
+}
+
+function openLightbox(src, title, meta) {
+  const modal = document.getElementById('lightboxModal');
+  const img = document.getElementById('lightboxImg');
+  const titleEl = document.getElementById('lightboxTitle');
+  const metaEl = document.getElementById('lightboxMeta');
+
+  if (!modal || !img) return;
+
+  img.src = src || '';
+  img.alt = title || 'Portfolio preview';
+  if (titleEl) titleEl.textContent = title || '';
+  if (metaEl) metaEl.textContent = meta || '';
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeLightbox() {
+  const modal = document.getElementById('lightboxModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('.lightbox-trigger');
+  if (!trigger) return;
+  openLightbox(
+    trigger.getAttribute('data-src'),
+    trigger.getAttribute('data-title'),
+    trigger.getAttribute('data-meta')
+  );
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
