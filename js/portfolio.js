@@ -31,10 +31,10 @@ function toggleSpecMode() {
 
 function applyTheme(isDark) {
   document.documentElement.classList.toggle('dark', isDark);
-  const label = document.getElementById('lightSwitchLabel');
-  if (label) {
-    label.textContent = isDark ? 'Lights: OFF' : 'Lights: ON';
-  }
+  const cord = document.getElementById('lampCord');
+  const tip = document.getElementById('lampCordTip');
+  if (cord) cord.setAttribute('aria-checked', String(isDark));
+  if (tip) tip.textContent = isDark ? 'PULL • ON' : 'PULL • OFF';
 }
 
 function toggleTheme() {
@@ -52,6 +52,56 @@ function toggleTheme() {
       applyTheme(true);
     }
   } catch (_) {}
+
+  const cord = document.getElementById('lampCord');
+  const line = document.getElementById('lampCordLine');
+  if (!cord || !line) return;
+
+  const BASE_HEIGHT = 54;
+  const MAX_STRETCH = 75;
+  const TRIGGER_PULL = 24;
+
+  let dragging = false;
+  let startY = 0;
+  let pulledDistance = 0;
+
+  cord.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    startY = e.clientY;
+    pulledDistance = 0;
+    cord.classList.add('is-pulling');
+    line.style.transition = 'none';
+    cord.setPointerCapture(e.pointerId);
+  });
+
+  cord.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    pulledDistance = Math.max(0, Math.min(MAX_STRETCH, e.clientY - startY));
+    line.style.height = `${BASE_HEIGHT + pulledDistance}px`;
+  });
+
+  const endPull = () => {
+    if (!dragging) return;
+    dragging = false;
+    cord.classList.remove('is-pulling');
+    line.style.transition = 'height 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+    if (pulledDistance >= TRIGGER_PULL) {
+      toggleTheme();
+    } else {
+      line.style.height = `${BASE_HEIGHT + 30}px`;
+      setTimeout(() => {
+        toggleTheme();
+        line.style.height = `${BASE_HEIGHT}px`;
+      }, 90);
+      return;
+    }
+
+    line.style.height = `${BASE_HEIGHT}px`;
+  };
+
+  cord.addEventListener('pointerup', endPull);
+  cord.addEventListener('pointercancel', endPull);
 })();
 
 function openDrawer() {
@@ -100,3 +150,4 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
 });
+```[cite: 3]
