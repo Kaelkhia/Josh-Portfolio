@@ -29,6 +29,31 @@ function toggleSpecMode() {
   }
 }
 
+function applyTheme(isDark) {
+  document.documentElement.classList.toggle('dark', isDark);
+  const label = document.getElementById('lightSwitchLabel');
+  if (label) {
+    label.textContent = isDark ? 'Lights: OFF' : 'Lights: ON';
+  }
+}
+
+function toggleTheme() {
+  const nextIsDark = !document.documentElement.classList.contains('dark');
+  applyTheme(nextIsDark);
+  try {
+    localStorage.setItem('lightsOff', nextIsDark ? '1' : '0');
+  } catch (_) {}
+}
+
+(() => {
+  try {
+    const saved = localStorage.getItem('lightsOff');
+    if (saved === '1') {
+      applyTheme(true);
+    }
+  } catch (_) {}
+})();
+
 function openDrawer() {
   document.getElementById('navDrawerBackdrop').classList.remove('hidden');
   document.getElementById('navDrawer').classList.remove('translate-x-full');
@@ -73,90 +98,5 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeLightbox();
-    closeDrawer();
-  }
+  if (e.key === 'Escape') closeLightbox();
 });
-
-// --- Witty Light Switch Theme Toggle ---
-const THEME_KEY = 'mj-chua-light-switch';
-const lightSwitchBtn = document.getElementById('lightSwitchBtn');
-const lightSwitchLabel = document.getElementById('lightSwitchLabel');
-const lightSwitchTrack = document.getElementById('lightSwitchTrack');
-const lightSwitchThumb = document.getElementById('lightSwitchThumb');
-
-const LIGHTS_ON_QUIPS = [
-  'Lights ON! Blindness is optional.',
-  'Flipping the breaker back to daylight.',
-  'Back in the light—studio mode active.'
-];
-
-const LIGHTS_OFF_QUIPS = [
-  'Lights OFF. Your eyes just sighed in relief.',
-  'Mood lighting engaged. Don’t trip over the CSS.',
-  'Flipped the switch—night owl mode ON.'
-];
-
-let quipTimer;
-function popLightQuip(isLightsOut) {
-  let quipEl = document.getElementById('themeQuip');
-  if (!quipEl) {
-    quipEl = document.createElement('div');
-    quipEl.id = 'themeQuip';
-    quipEl.className = 'theme-quip';
-    quipEl.setAttribute('role', 'status');
-    quipEl.setAttribute('aria-live', 'polite');
-    document.body.appendChild(quipEl);
-  }
-
-  const list = isLightsOut ? LIGHTS_OFF_QUIPS : LIGHTS_ON_QUIPS;
-  quipEl.textContent = list[Math.floor(Math.random() * list.length)];
-  quipEl.classList.add('show');
-
-  clearTimeout(quipTimer);
-  quipTimer = setTimeout(() => {
-    quipEl.classList.remove('show');
-  }, 1900);
-}
-
-function setLightSwitch(isLightsOut, { showQuip = false } = {}) {
-  document.documentElement.classList.toggle('dark', isLightsOut);
-
-  if (lightSwitchBtn) {
-    lightSwitchBtn.setAttribute('aria-checked', String(isLightsOut));
-  }
-  if (lightSwitchLabel) {
-    lightSwitchLabel.textContent = isLightsOut ? 'Lights Off' : 'Lights On';
-  }
-  if (lightSwitchTrack) {
-    lightSwitchTrack.classList.toggle('bg-indigo-600', isLightsOut);
-    lightSwitchTrack.classList.toggle('bg-amber-300', !isLightsOut);
-  }
-  if (lightSwitchThumb) {
-    lightSwitchThumb.classList.toggle('translate-x-4', isLightsOut);
-    lightSwitchThumb.classList.toggle('translate-x-0.5', !isLightsOut);
-  }
-
-  if (showQuip) {
-    popLightQuip(isLightsOut);
-  }
-}
-
-function getPreferredLightsOut() {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === 'off') return true;
-  if (saved === 'on') return false;
-  return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-}
-
-// Apply initial theme without showing a quip on first load
-setLightSwitch(getPreferredLightsOut(), { showQuip: false });
-
-if (lightSwitchBtn) {
-  lightSwitchBtn.addEventListener('click', () => {
-    const nextLightsOut = !document.documentElement.classList.contains('dark');
-    localStorage.setItem(THEME_KEY, nextLightsOut ? 'off' : 'on');
-    setLightSwitch(nextLightsOut, { showQuip: true });
-  });
-}
