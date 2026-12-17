@@ -47,6 +47,7 @@
         radial-gradient(var(--dot-color) 1px, transparent 1px);
       background-size: 48px 48px, 48px 48px, 24px 24px;
       background-position: 0 0, 0 0, 12px 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
     .glass-nav {
       background: rgba(250, 251, 253, 0.88);
@@ -71,6 +72,167 @@
       color: #FFFFFF;
       border-color: #2563EB;
       box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Light Switch Toggle */
+    .light-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.5rem;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .light-switch:hover {
+      border-color: #3b82f6;
+      color: #2563eb;
+    }
+    .switch-track {
+      position: relative;
+      width: 28px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #f59e0b;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    html.dark .switch-track {
+      background-color: #2563eb;
+    }
+    html.dark .switch-thumb {
+      transform: translateX(12px);
+    }
+
+    /* Dark Mode Overrides ("Lights: OFF") */
+    html.dark {
+      --bg-canvas: #0b1120;
+      --grid-line: rgba(96, 165, 250, 0.06);
+      --dot-color: rgba(45, 212, 191, 0.12);
+      color-scheme: dark;
+    }
+    html.dark body {
+      color: #f1f5f9;
+    }
+    html.dark .glass-nav {
+      background: rgba(11, 17, 32, 0.88);
+      border-color: rgba(51, 65, 85, 0.8);
+    }
+    html.dark .light-switch {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html.dark .light-switch:hover {
+      border-color: #60a5fa;
+      color: #93c5fd;
+    }
+    html.dark #specToggleBtn,
+    html.dark #drawerOpenBtn {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html.dark #specToggleBtn:hover,
+    html.dark #drawerOpenBtn:hover {
+      border-color: #60a5fa;
+      color: #93c5fd;
+    }
+    html.dark #navDrawer {
+      background-color: #0f172a;
+      border-color: #1e293b;
+    }
+    html.dark #navDrawer a {
+      color: #cbd5e1;
+    }
+    html.dark #navDrawer a:hover {
+      background-color: rgba(37, 99, 235, 0.15);
+      color: #93c5fd;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/95 {
+      background-color: #111827 !important;
+    }
+    html.dark .bg-slate-50 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-skyTint\/70 {
+      background-color: rgba(30, 58, 138, 0.25) !important;
+    }
+    html.dark .bg-blue-50 {
+      background-color: rgba(37, 99, 235, 0.16) !important;
+    }
+    html.dark .bg-teal-50 {
+      background-color: rgba(13, 148, 136, 0.16) !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-100 {
+      border-color: #1e293b !important;
+    }
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .border-blue-100,
+    html.dark .border-blue-200,
+    html.dark .border-blue-200\/80 {
+      border-color: rgba(59, 130, 246, 0.3) !important;
+    }
+    html.dark .border-teal-200 {
+      border-color: rgba(20, 184, 166, 0.3) !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-800,
+    html.dark .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-600 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #64748b !important;
+    }
+    html.dark .text-blue-600,
+    html.dark .text-blue-700 {
+      color: #60a5fa !important;
+    }
+    html.dark .text-teal-700 {
+      color: #2dd4bf !important;
+    }
+    html.dark .filter-btn {
+      background-color: #111827;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    html.dark .filter-btn.active {
+      background-color: #2563EB;
+      border-color: #2563EB;
+      color: #ffffff;
+    }
+    html.dark #lightboxModal .bg-white {
+      background-color: #0f172a !important;
     }
   </style>
 </head>
@@ -101,6 +263,20 @@
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          id="lightSwitchBtn"
+          type="button"
+          onclick="toggleTheme()"
+          class="light-switch whitespace-nowrap"
+          aria-label="Toggle lights on or off"
+          title="Flip the room lights"
+        >
+          <span class="switch-track">
+            <span class="switch-thumb"></span>
+          </span>
+          <span id="lightSwitchLabel">Lights: ON</span>
+        </button>
+
         <button
           id="specToggleBtn"
           type="button"
@@ -606,10 +782,9 @@
           <div class="flex flex-wrap gap-4 pt-1 text-sm font-mono">
             <a href="tel:09167550074" class="text-blue-600 hover:underline">09167550074</a>
             <a href="mailto:mchua3817@gmail.com" class="text-blue-600 hover:underline">mchua3817@gmail.com</a>
-            <a href="https://www.facebook.com/share/1A5Mo8CiS5/" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline">Facebook</a>
+            <a href="https://www.facebook.com/share/1A5Mo8CiS5/" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline">facebook.com/michaeljoshua.chua</a>
           </div>
         </div>
-
       </div>
     </section>
 
